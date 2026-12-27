@@ -1,0 +1,139 @@
+
+# Local development infrastructure for Ticket Booking System.
+# Docker Compose automatically generates container names.
+# This setup is intended for local development, not production.
+
+services:
+
+  # --------------------------------------------------
+  # PostgreSQL - Primary relational database
+  # --------------------------------------------------
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+
+    ports:
+      # PostgreSQL host connection.
+      - "127.0.0.1:5432:5432"
+
+    volumes:
+      # Persist PostgreSQL data across container restarts.
+      - postgres_data:/var/lib/postgresql
+
+    healthcheck:
+      # Verify PostgreSQL is ready to accept connections.
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  # --------------------------------------------------
+  # Redis - Cache and temporary reservation coordination
+  # --------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}
+
+    command:
+      [
+        "sh",
+        "-c",
+        "redis-server --appendonly yes --requirepass \"$${REDIS_PASSWORD}\""
+      ]
+
+    ports:
+      # Redis host connection.
+      - "127.0.0.1:6379:6379"
+
+    volumes:
+      # Persist Redis data.
+      - redis_data:/data
+
+    healthcheck:
+      # Authenticate before checking Redis availability.
+      test:
+        [
+          "CMD-SHELL",
+          "redis-cli -a \"$${REDIS_PASSWORD}\" ping | grep -q PONG"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  # --------------------------------------------------
+  # Apache Kafka - Asynchronous event communication
+  # --------------------------------------------------
+  kafka:
+    image: apache/kafka:4.1.1
+    hostname: kafka
+    restart: unless-stopped
+
+    environment:
+      # Single-node KRaft configuration.
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+
+      # Internal listener for Docker containers.
+      # External listener for applications running on the host.
+      # Controller listener for KRaft.
+      KAFKA_LISTENERS: INTERNAL://:29092,EXTERNAL://:9092,CONTROLLER://:9093
+
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:29092,EXTERNAL://localhost:9092
+
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+
+      # Single broker replication settings.
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+
+      # Default partition count for new topics.
+      KAFKA_NUM_PARTITIONS: 3
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+
+    ports:
+      # Kafka host connection.
+      - "127.0.0.1:9092:9092"
+
+    volumes:
+      # Persist Kafka broker data.
+      - kafka_data:/var/lib/kafka/data
+
+    healthcheck:
+      # Check Kafka broker availability.
+      test:
+        [
+          "CMD-SHELL",
+          "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null 2>&1"
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+# --------------------------------------------------
+# Persistent Docker volumes
+# --------------------------------------------------
+volumes:
+  postgres_data:
+  redis_data:
+  kafka_data:

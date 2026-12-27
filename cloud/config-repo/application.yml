@@ -1,0 +1,12 @@
+# Shared configuration for all ticket-booking-system microservices.
+
+ticketbookingsystem:
+  application:
+    name: ticketbookingsystem
+    environment: development
+
+# Common application logging configuration.
+logging:
+  level:
+    root: INFO
+    com.nirmalravidas.ticketbookingsystem: DEBUG
