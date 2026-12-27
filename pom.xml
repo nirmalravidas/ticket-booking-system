@@ -15,7 +15,7 @@
     <modules>
         <module>common-lib</module>
         <module>services</module>
-        <module>cloud</module>
+        <module>cloud-infrastructure</module>
     </modules>
 
     <properties>

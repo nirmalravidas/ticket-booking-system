@@ -10,7 +10,7 @@
         <relativePath>../pom.xml</relativePath>
     </parent>
 
-    <artifactId>cloud</artifactId>
+    <artifactId>cloud-infrastructure</artifactId>
     <packaging>pom</packaging>
 
     <name>Cloud infrastructure</name>

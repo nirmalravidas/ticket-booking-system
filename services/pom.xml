@@ -17,8 +17,4 @@
     <description>Aggregator for all business microservices</description>
     <url/>
 
-<!--    <modules>-->
-<!--        <module>user-service</module>-->
-<!--    </modules>-->
-
 </project>
