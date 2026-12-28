@@ -1,12 +1,12 @@
 # High-Concurrency Ticket Booking System
 
-A backend system designed to handle concurrent ticket reservations using Java, Spring Boot, and Microservices Architecture.
+A backend system designed to handle concurrent ticket reservations using Java 21, Spring Boot, and Microservices Architecture.
 
 The project focuses on reliable seat inventory management, concurrent booking requests, distributed communication, and consistency across services.
 
 ## Overview
 
-The goal of this project is to design and build a scalable ticket booking backend where multiple users can attempt to reserve the same seats concurrently without creating duplicate bookings or overselling available inventory.
+The goal is to design and build a scalable ticket booking backend where multiple users can attempt to reserve the same seats concurrently without creating duplicate bookings or overselling available inventory.
 
 The system is being developed incrementally, with an emphasis on clean architecture, transaction management, distributed systems concepts, and practical backend engineering.
 
@@ -15,23 +15,24 @@ The system is being developed incrementally, with an emphasis on clean architect
 | Category | Technology |
 |---|---|
 | Language | Java 21 |
-| Backend Framework | Spring Boot |
+| Backend Framework | Spring Boot 4 |
 | Microservices | Spring Cloud |
 | Service Discovery | Netflix Eureka |
 | Configuration Management | Spring Cloud Config |
 | Database | PostgreSQL |
 | Caching | Redis |
 | Messaging | Apache Kafka |
+| Security | Spring Security, BCrypt (JWT planned) |
 | Containerization | Docker |
 | Build Tool | Maven |
 
 ## Architecture
 
-The application follows a microservices architecture.
+The application follows a microservices architecture with independently developed business and infrastructure services.
 
-### Planned Business Services
+### Business Services
 
-- **User Service** — User registration, authentication, and profile management.
+- **User Service** — User registration, input validation, password encryption, and centralized error handling. Authentication and profile management are planned.
 - **Event Service** — Event information and scheduling.
 - **Inventory Service** — Seat inventory and availability management.
 - **Booking Service** — Booking lifecycle and reservation management.
@@ -43,7 +44,34 @@ The application follows a microservices architecture.
 - **API Gateway** — Central entry point and request routing.
 - **Config Server** — Centralized application configuration.
 - **Discovery Server** — Service registration and discovery using Eureka.
-- **Common Library** — Shared utilities and common components.
+- **Common Library** — Shared error responses, events, API responses, and common components.
+
+## Current Implementation
+
+### User Service
+
+Implemented features:
+
+- User registration REST API.
+- Request validation using Jakarta Bean Validation.
+- Password hashing using BCrypt.
+- Email normalization before persistence.
+- Duplicate email detection.
+- Custom service-specific error codes.
+- Centralized exception handling.
+- Standardized API error responses.
+- PostgreSQL integration.
+- Eureka service registration.
+
+**Registration endpoint:**
+
+`POST /api/v1/users/register`
+
+Successful registration returns `201 Created`.
+
+Duplicate email returns `409 Conflict`, while validation failures return `400 Bad Request`.
+
+Authentication using JWT and additional user management endpoints are planned.
 
 ## Key Engineering Challenges
 
@@ -67,7 +95,9 @@ ticket-booking-system/
 ├── docker-compose.yml
 ├── common-lib/
 ├── services/
-└── cloud/
+│   ├── pom.xml
+│   └── user-service/
+└── cloud-infrastructure/
     ├── config-server/
     ├── config-repo/
     └── discovery-server/
@@ -85,10 +115,15 @@ ticket-booking-system/
 | Kafka Setup | Completed |
 | Spring Cloud Config Server | Completed |
 | Eureka Discovery Server | Completed |
+| User Registration API | Completed |
+| User Request Validation | Completed |
+| Password Hashing | Completed |
+| Centralized Error Handling | Completed |
+| JWT Authentication | Planned |
 | API Gateway | Planned |
-| Business Microservices | Planned |
+| Other Business Microservices | Planned |
 
-*Status reflects the current development stage and will be updated as components are implemented and verified.*
+*Status reflects implemented and verified functionality, not just planned architecture.*
 
 ## Local Development Setup
 
@@ -132,7 +167,13 @@ docker compose ps
 mvn clean verify
 ```
 
-Additional instructions for starting individual services will be maintained as the implementation progresses.
+### Build User Service and its dependencies
+
+```bash
+mvn -pl services/user-service -am clean compile
+```
+
+Individual service startup instructions will be documented as development progresses.
 
 ## Engineering Principles
 
@@ -142,6 +183,7 @@ Additional instructions for starting individual services will be maintained as t
 - Transactional consistency
 - Idempotent event processing
 - Defensive error handling
+- Secure password storage
 - Testable and maintainable code
 
 ## Project Roadmap
@@ -151,8 +193,13 @@ Additional instructions for starting individual services will be maintained as t
 - [x] Docker infrastructure
 - [x] Centralized configuration
 - [x] Service discovery
+- [x] User registration API
+- [x] User request validation
+- [x] Password hashing
+- [x] Centralized error handling
+- [ ] JWT authentication and authorization
+- [ ] User profile management
 - [ ] API Gateway
-- [ ] User Service
 - [ ] Event Service
 - [ ] Inventory Service
 - [ ] Booking Service
