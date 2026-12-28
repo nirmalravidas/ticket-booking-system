@@ -1,0 +1,41 @@
+package com.nirmalravidas.ticketbookingsystem.user.service;
+
+import com.nirmalravidas.ticketbookingsystem.user.dto.RegisterRequest;
+import com.nirmalravidas.ticketbookingsystem.user.entity.User;
+import com.nirmalravidas.ticketbookingsystem.user.repository.UserRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Locale;
+
+@Service
+public class UserService {
+
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    @Transactional
+    public User registerUser(RegisterRequest request){
+        String email = request.email().trim().toLowerCase(Locale.ROOT);
+
+        if(userRepository.existsByEmail(email)){
+            throw new IllegalArgumentException("Email is already registered");
+        }
+
+        User user = User.create(
+                request.firstName().trim(),
+                request.lastName().trim(),
+                email,
+                passwordEncoder.encode(request.password()),
+                request.phoneNumber()
+        );
+
+        return userRepository.save(user);
+    }
+}

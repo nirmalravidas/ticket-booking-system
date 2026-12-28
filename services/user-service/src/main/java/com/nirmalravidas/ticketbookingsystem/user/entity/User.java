@@ -47,6 +47,19 @@ public class User {
     protected User(){
     }
 
+    public static User create(String firstName, String lastName, String email, String password, String phoneNumber){
+        User user = new User();
+        user.firstName = firstName;
+        user.lastName = lastName;
+        user.email = email;
+        user.password = password;
+        user.phoneNumber = phoneNumber;
+        user.role = Role.CUSTOMER;
+        user.enabled = true;
+
+        return user;
+    }
+
     // The @PrePersist and @PreUpdate annotations will automatically maintain the timestamps.
 
     @PrePersist
