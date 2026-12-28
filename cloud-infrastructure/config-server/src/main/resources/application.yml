@@ -11,7 +11,7 @@ spring:
       server:
         git:
           # Use the local Git repository containing microservice configurations.
-          uri: file:${user.dir}/../config-repo
+          uri: file:${user.dir}/cloud-infrastructure/config-repo
 
           # The repository uses main as its default branch.
           default-label: main
