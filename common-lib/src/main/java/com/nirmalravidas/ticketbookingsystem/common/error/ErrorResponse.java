@@ -31,14 +31,15 @@ public record ErrorResponse(
      * Creates an error response using the default message.
      */
     public static ErrorResponse of(
-            ErrorCode errorCode,
+            String code,
+            String message,
             String path,
             String correlationId
     ) {
         return new ErrorResponse(
                 Instant.now(),
-                errorCode.getCode(),
-                errorCode.getDefaultMessage(),
+                code,
+                message,
                 path,
                 correlationId
         );

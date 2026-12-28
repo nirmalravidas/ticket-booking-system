@@ -2,6 +2,8 @@ package com.nirmalravidas.ticketbookingsystem.user.service;
 
 import com.nirmalravidas.ticketbookingsystem.user.dto.RegisterRequest;
 import com.nirmalravidas.ticketbookingsystem.user.entity.User;
+import com.nirmalravidas.ticketbookingsystem.user.error.UserErrorCode;
+import com.nirmalravidas.ticketbookingsystem.user.exception.EmailAlreadyExistsException;
 import com.nirmalravidas.ticketbookingsystem.user.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -25,7 +27,7 @@ public class UserService {
         String email = request.email().trim().toLowerCase(Locale.ROOT);
 
         if(userRepository.existsByEmail(email)){
-            throw new IllegalArgumentException("Email is already registered");
+            throw new EmailAlreadyExistsException(UserErrorCode.EMAIL_ALREADY_EXISTS);
         }
 
         User user = User.create(
