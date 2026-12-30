@@ -21,6 +21,9 @@ public class SecurityConfig {
                         // Allow users to register without authentication
                         .requestMatchers("/api/v1/users/register").permitAll()
 
+                        // Allow users to login without authentication
+                        .requestMatchers("/api/v1/users/login").permitAll()
+
                         // Allow health checks without authentication
                         .requestMatchers("/actuator/health").permitAll()
 
