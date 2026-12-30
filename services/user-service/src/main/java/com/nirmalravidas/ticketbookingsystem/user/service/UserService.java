@@ -4,12 +4,14 @@ import com.nirmalravidas.ticketbookingsystem.user.dto.RegisterRequest;
 import com.nirmalravidas.ticketbookingsystem.user.entity.User;
 import com.nirmalravidas.ticketbookingsystem.user.error.UserErrorCode;
 import com.nirmalravidas.ticketbookingsystem.user.exception.EmailAlreadyExistsException;
+import com.nirmalravidas.ticketbookingsystem.user.exception.UserNotFoundException;
 import com.nirmalravidas.ticketbookingsystem.user.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Locale;
+import java.util.UUID;
 
 @Service
 public class UserService {
@@ -39,5 +41,11 @@ public class UserService {
         );
 
         return userRepository.save(user);
+    }
+
+    // retrieve the currently authenticated user by their UUID
+    @Transactional(readOnly = true)
+    public User getCurrentUser(UUID userId){
+        return userRepository.findById(userId).orElseThrow(()->new UserNotFoundException(UserErrorCode.USER_NOT_FOUND));
     }
 }

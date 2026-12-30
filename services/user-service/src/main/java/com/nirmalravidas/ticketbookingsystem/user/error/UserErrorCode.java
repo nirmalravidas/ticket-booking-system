@@ -1,8 +1,9 @@
 package com.nirmalravidas.ticketbookingsystem.user.error;
 
-
 public enum UserErrorCode {
-    EMAIL_ALREADY_EXISTS("USER_001", "Email is already registered");
+
+    EMAIL_ALREADY_EXISTS("USER_001", "Email is already registered"),
+    USER_NOT_FOUND("USER_002", "User not found");
 
     private final String code;
     private final String message;
