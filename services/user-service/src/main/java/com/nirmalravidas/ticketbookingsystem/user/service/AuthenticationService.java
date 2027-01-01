@@ -30,7 +30,9 @@ public class AuthenticationService {
         String email = request.email().trim().toLowerCase(Locale.ROOT);
 
         // Retrieve the user or reject invalid credentials.
-        User user = userRepository.findByEmail(email).orElseThrow(() -> new BadCredentialsException("Invalid email or password"));
+        User user = userRepository.findByEmail(email).orElseThrow(() ->
+                new BadCredentialsException("Invalid email or password")
+        );
 
         // verify the submitted password against the stored Bcrypt hash
         if (!passwordEncoder.matches(request.password(), user.getPassword())){
@@ -39,7 +41,7 @@ public class AuthenticationService {
 
         // prevent disabled accounts form obtaining access token
         if (!user.isEnabled()){
-            throw new BadCredentialsException("Invalud email or password");
+            throw new BadCredentialsException("Invalid email or password");
         }
 
         String accessToken = jwtService.generateAccessToken(user);
